@@ -379,6 +379,168 @@
     .ios-seg-3 .ios-seg-thumb {
       width: calc((100% - 6px) / 3);
     }
+    .ios-seg-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .ios-seg-2 .ios-seg-thumb {
+      width: calc((100% - 6px) / 2);
+    }
+
+    /* New Year Decorations, Snow & Countdown Menu */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    body[data-ny="off"] #snowCanvas,
+    body[data-ny="off"] .ny-only {
+      display: none !important;
+    }
+
+    header.card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ny-garland {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      padding: 0 10px;
+      z-index: 2;
+    }
+
+    .ny-garland::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.35), rgba(245,158,11,0.45), rgba(239,68,68,0.35));
+    }
+
+    .ny-bulb {
+      width: 8px;
+      height: 11px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: 3px;
+      animation: nyTwinkle 1.8s ease-in-out infinite alternate;
+    }
+
+    .ny-bulb:nth-child(5n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+    .ny-bulb:nth-child(5n+2) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 0.35s; }
+    .ny-bulb:nth-child(5n+3) { background: #10b981; box-shadow: 0 0 8px #10b981; animation-delay: 0.7s; }
+    .ny-bulb:nth-child(5n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.05s; }
+    .ny-bulb:nth-child(5n+5) { background: #ec4899; box-shadow: 0 0 8px #ec4899; animation-delay: 1.4s; }
+
+    @keyframes nyTwinkle {
+      0% { opacity: 0.45; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    body[data-ny="on"] .brand-icon {
+      position: relative;
+    }
+
+    body[data-ny="on"] .brand-icon::after {
+      content: '🎄';
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      font-size: 14px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
+    }
+
+    .ny-menu-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(245, 158, 11, 0.10), rgba(239, 68, 68, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ny-menu-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ny-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .ny-countdown {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ny-cd-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .ny-cd-unit {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ny-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ny-preset-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .ny-preset-btn:hover {
+      border-color: var(--emerald-500);
+      color: var(--emerald-700);
+      transform: translateY(-1px);
+    }
 
     /* Explicit View Mode Overrides (Phone vs PC) */
     body[data-view="mobile"] .container {
@@ -1346,7 +1508,8 @@
     }
   </style>
 </head>
-<body data-theme="light" data-font="sans">
+<body data-theme="light" data-font="sans" data-ny="on">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
   <!-- Splash Screen -->
   <div id="splashScreen" class="splash-screen">
@@ -1480,6 +1643,14 @@
       </div>
       <div class="stack" style="gap:16px;">
         <div class="ios-seg-group">
+          <span id="nyModeSliderLabel" class="ios-seg-label">Новогоднее оформление</span>
+          <div id="nyModeSlider" class="ios-seg ios-seg-2" role="radiogroup" aria-label="New Year Mode">
+            <div class="ios-seg-thumb"></div>
+            <button type="button" class="ios-seg-btn active" data-seg-val="on">🎄 Вкл</button>
+            <button type="button" class="ios-seg-btn" data-seg-val="off">Обычн</button>
+          </div>
+        </div>
+        <div class="ios-seg-group">
           <span id="viewModeSliderLabel" class="ios-seg-label">Режим экрана</span>
           <div id="viewModeSlider" class="ios-seg ios-seg-3" role="radiogroup" aria-label="View Mode">
             <div class="ios-seg-thumb"></div>
@@ -1526,6 +1697,11 @@
   <div class="container">
     <!-- Header -->
     <header class="card">
+      <div class="ny-garland ny-only" aria-hidden="true">
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+      </div>
       <div class="header-inner">
         <div class="brand">
           <div class="brand-icon">
@@ -1567,6 +1743,25 @@
         </div>
       </div>
     </header>
+
+    <!-- New Year Festive Menu & Countdown -->
+    <section id="nyMenuCard" class="card ny-menu-card ny-only">
+      <div class="ny-menu-top">
+        <div class="ny-title-wrap">
+          <span aria-hidden="true">🎄</span>
+          <span id="nyMenuTitle">Новогоднее меню · До Нового года</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <div id="nyCountdownEl" class="ny-countdown" aria-live="polite">
+            <span class="ny-cd-box"><span id="nyDays">00</span><span id="nyDaysUnit" class="ny-cd-unit">д</span></span>
+            <span class="ny-cd-box"><span id="nyHours">00</span><span id="nyHoursUnit" class="ny-cd-unit">ч</span></span>
+            <span class="ny-cd-box"><span id="nyMins">00</span><span id="nyMinsUnit" class="ny-cd-unit">м</span></span>
+            <span class="ny-cd-box"><span id="nySecs">00</span><span id="nySecsUnit" class="ny-cd-unit">с</span></span>
+          </div>
+          <button id="nySnowToggleBtn" type="button" class="ny-preset-btn">❄️ Снег: Вкл</button>
+        </div>
+      </div>
+    </section>
 
     <!-- KPI Cards -->
     <section class="kpi-grid">
@@ -1884,7 +2079,16 @@
           rateManual: 'Ручной курс',
           rateOffline: 'Нет сети · сохранён',
           settingsBtn: 'Настройки', langLabel: 'Язык', doneBtn: 'Готово',
-          themeLabel: 'Тема', fontLabel: 'Шрифт', viewModeLabel: 'Режим экрана', viewAuto: '✨ Авто', viewMobile: '📱 Тел', viewDesktop: '🖥️ ПК', viewBtnAuto: 'Авто', viewBtnMobile: 'Телефон', viewBtnDesktop: 'ПК',
+          themeLabel: 'Тема', fontLabel: 'Шрифт', viewModeLabel: 'Режим экрана',
+          nyModeLabel: 'Новогоднее оформление', nyOn: '🎄 Вкл', nyOff: 'Обычн',
+          nyMenuTitle: 'Новогоднее меню · До Нового года', nyHappy: '🎉 С Новым годом!',
+          nyUnits: ['д', 'ч', 'м', 'с'], nySnowOn: '❄️ Снег: Вкл', nySnowOff: '❄️ Снег: Выкл',
+          nyTpls: [
+            { label: '🎁 Подарок · 50 Br', title: 'Новогодний подарок', amount: 50, category: 'other' },
+            { label: '🎄 Ёлка и декор · 40 Br', title: 'Ёлка и украшения', amount: 40, category: 'home' },
+            { label: '🥂 Стол · 80 Br', title: 'Новогодний стол', amount: 80, category: 'groceries' },
+            { label: '🎆 Праздник · 30 Br', title: 'Праздничные траты', amount: 30, category: 'fun' }
+          ], viewAuto: '✨ Авто', viewMobile: '📱 Тел', viewDesktop: '🖥️ ПК', viewBtnAuto: 'Авто', viewBtnMobile: 'Телефон', viewBtnDesktop: 'ПК',
           kpiByn: 'Потрачено (BYN)',
           kpiUsd: 'В долларах (USD)',
           kpiAvg: 'Средний чек',
@@ -2022,7 +2226,16 @@
           rateManual: 'Ручны курс',
           rateOffline: 'Няма сеткі · захаваны',
           settingsBtn: 'Налады', langLabel: 'Мова', doneBtn: 'Гатова',
-          themeLabel: 'Тэма', fontLabel: 'Шрыфт', viewModeLabel: 'Рэжым экрана', viewAuto: '✨ Аўта', viewMobile: '📱 Тэл', viewDesktop: '🖥️ ПК', viewBtnAuto: 'Аўта', viewBtnMobile: 'Тэлефон', viewBtnDesktop: 'ПК',
+          themeLabel: 'Тэма', fontLabel: 'Шрыфт', viewModeLabel: 'Рэжым экрана',
+          nyModeLabel: 'Навагодняе афармленне', nyOn: '🎄 Укл', nyOff: 'Звыч',
+          nyMenuTitle: 'Навагодняе меню · Да Новага года', nyHappy: '🎉 З Новым годам!',
+          nyUnits: ['дз', 'г', 'х', 'с'], nySnowOn: '❄️ Снег: Укл', nySnowOff: '❄️ Снег: Выкл',
+          nyTpls: [
+            { label: '🎁 Падарунак · 50 Br', title: 'Навагодні падарунак', amount: 50, category: 'other' },
+            { label: '🎄 Ялінка і дэкор · 40 Br', title: 'Ялінка і ўпрыгожванні', amount: 40, category: 'home' },
+            { label: '🥂 Стол · 80 Br', title: 'Навагодні стол', amount: 80, category: 'groceries' },
+            { label: '🎆 Свята · 30 Br', title: 'Святочныя выдаткі', amount: 30, category: 'fun' }
+          ], viewAuto: '✨ Аўта', viewMobile: '📱 Тэл', viewDesktop: '🖥️ ПК', viewBtnAuto: 'Аўта', viewBtnMobile: 'Тэлефон', viewBtnDesktop: 'ПК',
           kpiByn: 'Выдаткавана (BYN)',
           kpiUsd: 'У доларах (USD)',
           kpiAvg: 'Сярэдні чэк',
@@ -2160,7 +2373,16 @@
           rateManual: 'Manual rate',
           rateOffline: 'Offline · saved',
           settingsBtn: 'Settings', langLabel: 'Language', doneBtn: 'Done',
-          themeLabel: 'Theme', fontLabel: 'Font', viewModeLabel: 'Screen mode', viewAuto: '✨ Auto', viewMobile: '📱 Phone', viewDesktop: '🖥️ PC', viewBtnAuto: 'Auto', viewBtnMobile: 'Phone', viewBtnDesktop: 'PC',
+          themeLabel: 'Theme', fontLabel: 'Font', viewModeLabel: 'Screen mode',
+          nyModeLabel: 'New Year theme', nyOn: '🎄 On', nyOff: 'Plain',
+          nyMenuTitle: 'New Year Menu · Countdown', nyHappy: '🎉 Happy New Year!',
+          nyUnits: ['d', 'h', 'm', 's'], nySnowOn: '❄️ Snow: On', nySnowOff: '❄️ Snow: Off',
+          nyTpls: [
+            { label: '🎁 Gift · 50 Br', title: 'New Year gift', amount: 50, category: 'other' },
+            { label: '🎄 Tree & Decor · 40 Br', title: 'Tree & decorations', amount: 40, category: 'home' },
+            { label: '🥂 Feast · 80 Br', title: 'New Year dinner', amount: 80, category: 'groceries' },
+            { label: '🎆 Party · 30 Br', title: 'Holiday celebration', amount: 30, category: 'fun' }
+          ], viewAuto: '✨ Auto', viewMobile: '📱 Phone', viewDesktop: '🖥️ PC', viewBtnAuto: 'Auto', viewBtnMobile: 'Phone', viewBtnDesktop: 'PC',
           kpiByn: 'Spent (BYN)',
           kpiUsd: 'In US Dollars (USD)',
           kpiAvg: 'Average Check',
@@ -2307,6 +2529,8 @@
         sortBy: 'date-desc',
         convCurrency: 'USD',
         convByn: '100',
+        nyMode: 'on',
+        snowOn: true,
         viewMode: 'auto',
         theme: 'light',
         font: 'sans',
@@ -2337,6 +2561,21 @@
         closeSettingsModalBtn: document.getElementById('closeSettingsModalBtn'),
         doneSettingsBtn: document.getElementById('doneSettingsBtn'),
         langSliderLabel: document.getElementById('langSliderLabel'),
+        snowCanvas: document.getElementById('snowCanvas'),
+        nyMenuCard: document.getElementById('nyMenuCard'),
+        nyMenuTitle: document.getElementById('nyMenuTitle'),
+        nyCountdownEl: document.getElementById('nyCountdownEl'),
+        nyDays: document.getElementById('nyDays'),
+        nyHours: document.getElementById('nyHours'),
+        nyMins: document.getElementById('nyMins'),
+        nySecs: document.getElementById('nySecs'),
+        nyDaysUnit: document.getElementById('nyDaysUnit'),
+        nyHoursUnit: document.getElementById('nyHoursUnit'),
+        nyMinsUnit: document.getElementById('nyMinsUnit'),
+        nySecsUnit: document.getElementById('nySecsUnit'),
+        nySnowToggleBtn: document.getElementById('nySnowToggleBtn'),
+        nyModeSliderLabel: document.getElementById('nyModeSliderLabel'),
+        nyModeSlider: document.getElementById('nyModeSlider'),
         viewModeToggleBtn: document.getElementById('viewModeToggleBtn'),
         viewModeToggleIcon: document.getElementById('viewModeToggleIcon'),
         viewModeToggleText: document.getElementById('viewModeToggleText'),
@@ -2481,6 +2720,7 @@
       function t() { return I18N[state.lang] || I18N.ru; }
 
       function applyAppearance() {
+        document.body.setAttribute('data-ny', state.nyMode || 'on');
         document.body.setAttribute('data-view', state.viewMode || 'auto');
         document.body.setAttribute('data-theme', state.theme || 'light');
         document.body.setAttribute('data-font', state.font || 'sans');
@@ -2517,6 +2757,8 @@
         if (typeof parsed.sortBy === 'string') state.sortBy = parsed.sortBy;
         if (['USD', 'EUR', 'RUB'].includes(parsed.convCurrency)) state.convCurrency = parsed.convCurrency;
         if (typeof parsed.convByn === 'string') state.convByn = parsed.convByn;
+        if (['on', 'off'].includes(parsed.nyMode)) state.nyMode = parsed.nyMode;
+        if (typeof parsed.snowOn === 'boolean') state.snowOn = parsed.snowOn;
         if (['auto', 'mobile', 'desktop'].includes(parsed.viewMode)) state.viewMode = parsed.viewMode;
         if (['light', 'dark', 'ocean', 'warm'].includes(parsed.theme)) state.theme = parsed.theme;
         if (['sans', 'serif', 'mono', 'rounded'].includes(parsed.font)) state.font = parsed.font;
@@ -2552,6 +2794,8 @@
           sortBy: state.sortBy,
           convCurrency: state.convCurrency,
           convByn: state.convByn,
+          nyMode: state.nyMode,
+          snowOn: state.snowOn,
           viewMode: state.viewMode,
           theme: state.theme,
           font: state.font,
@@ -2806,6 +3050,11 @@
         els.settingsModalTitle.querySelector('span').textContent = dict.settingsBtn;
         els.langSliderLabel.textContent = dict.langLabel;
         els.doneSettingsBtn.textContent = dict.doneBtn;
+        els.nyModeSliderLabel.textContent = dict.nyModeLabel;
+        const nyBtns = els.nyModeSlider.querySelectorAll('[data-seg-val]');
+        if (nyBtns[0]) nyBtns[0].textContent = dict.nyOn;
+        if (nyBtns[1]) nyBtns[1].textContent = dict.nyOff;
+        renderNewYearMenu();
         els.viewModeSliderLabel.textContent = dict.viewModeLabel;
         const vmBtns = els.viewModeSlider.querySelectorAll('[data-seg-val]');
         if (vmBtns[0]) vmBtns[0].textContent = dict.viewAuto;
@@ -3501,8 +3750,16 @@
           showToast(`${dict.viewModeLabel}: ${label}`);
         });
 
+        els.nySnowToggleBtn.addEventListener('click', () => {
+          state.snowOn = !state.snowOn;
+          saveState();
+          renderNewYearMenu();
+          syncSnowAnimation();
+        });
+
         els.openSettingsBtn.addEventListener('click', () => {
           els.settingsModal.classList.remove('hidden');
+          syncSegmentedPosition(els.nyModeSlider, state.nyMode || 'on');
           syncSegmentedPosition(els.viewModeSlider, state.viewMode || 'auto');
           syncSegmentedPosition(els.themeSlider, state.theme);
           syncSegmentedPosition(els.fontSlider, state.font);
@@ -3512,6 +3769,7 @@
         els.doneSettingsBtn.addEventListener('click', closeSettingsModal);
         els.settingsModal.addEventListener('click', (e) => { if (e.target === els.settingsModal) closeSettingsModal(); });
 
+        initIosSegmented(els.nyModeSlider, (val) => { state.nyMode = val; saveState(); applyAppearance(); syncSnowAnimation(); renderAll(); });
         initIosSegmented(els.viewModeSlider, (val) => { state.viewMode = val; saveState(); applyAppearance(); updateViewModeToggleUI(); renderAll(); });
         initIosSegmented(els.themeSlider, (val) => { state.theme = val; saveState(); renderAll(); });
         initIosSegmented(els.fontSlider, (val) => { state.font = val; saveState(); renderAll(); });
@@ -3891,6 +4149,120 @@
         els.splashSkipBtn.addEventListener('click', hideSplash);
       }
 
+      let nyCountdownTimer = null;
+      let snowAnimFrame = null;
+      let snowflakes = [];
+
+      function renderNewYearMenu() {
+        const dict = t();
+        if (!els.nyMenuTitle) return;
+        const units = dict.nyUnits || ['d', 'h', 'm', 's'];
+        els.nyDaysUnit.textContent = units[0];
+        els.nyHoursUnit.textContent = units[1];
+        els.nyMinsUnit.textContent = units[2];
+        els.nySecsUnit.textContent = units[3];
+        els.nySnowToggleBtn.textContent = state.snowOn ? dict.nySnowOn : dict.nySnowOff;
+        updateCountdownTick();
+      }
+
+      function updateCountdownTick() {
+        if (!els.nyMenuTitle) return;
+        const dict = t();
+        const now = new Date();
+        if (now.getMonth() === 0 && now.getDate() <= 7) {
+          els.nyMenuTitle.textContent = dict.nyHappy;
+          els.nyDays.textContent = '00';
+          els.nyHours.textContent = '00';
+          els.nyMins.textContent = '00';
+          els.nySecs.textContent = '00';
+          return;
+        }
+        els.nyMenuTitle.textContent = dict.nyMenuTitle;
+        const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+        const diff = Math.max(0, target.getTime() - now.getTime());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const sec = Math.floor((diff % 60000) / 1000);
+        els.nyDays.textContent = String(d).padStart(2, '0');
+        els.nyHours.textContent = String(h).padStart(2, '0');
+        els.nyMins.textContent = String(m).padStart(2, '0');
+        els.nySecs.textContent = String(sec).padStart(2, '0');
+      }
+
+      function startNewYearCountdown() {
+        if (nyCountdownTimer) clearInterval(nyCountdownTimer);
+        updateCountdownTick();
+        nyCountdownTimer = setInterval(updateCountdownTick, 1000);
+      }
+
+      function syncSnowAnimation() {
+        const canvas = els.snowCanvas;
+        if (!canvas) return;
+        if (snowAnimFrame) {
+          cancelAnimationFrame(snowAnimFrame);
+          snowAnimFrame = null;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const active = (state.nyMode || 'on') === 'on' && state.snowOn !== false;
+        if (!active) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        if (!canvas.dataset.boundResize) {
+          window.addEventListener('resize', resizeCanvas);
+          canvas.dataset.boundResize = '1';
+        }
+
+        const count = window.innerWidth < 640 ? 36 : 58;
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.6 + Math.random() * 2.8,
+          vy: 0.65 + Math.random() * 1.25,
+          vx: -0.35 + Math.random() * 0.7,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.45 + Math.random() * 0.45
+        }));
+
+        function drawFrame() {
+          if ((state.nyMode || 'on') !== 'on' || state.snowOn === false) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            snowAnimFrame = null;
+            return;
+          }
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < snowflakes.length; i++) {
+            const f = snowflakes[i];
+            f.phase += 0.02;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.phase) * 0.35;
+            if (f.y > canvas.height + 8) {
+              f.y = -8;
+              f.x = Math.random() * canvas.width;
+            }
+            if (f.x > canvas.width + 8) f.x = -8;
+            if (f.x < -8) f.x = canvas.width + 8;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(148, 163, 184, ${f.alpha * 0.35})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+          snowAnimFrame = requestAnimationFrame(drawFrame);
+        }
+        snowAnimFrame = requestAnimationFrame(drawFrame);
+      }
+
       function init() {
         initTelegramUser();
         const tgSdkEl = document.getElementById('tgSdk');
@@ -3902,6 +4274,8 @@
         bindEvents();
         saveState();
         renderAll();
+        startNewYearCountdown();
+        syncSnowAnimation();
         if (state.rateSource === 'nbrb') checkNbrbRate(true);
       }
 
